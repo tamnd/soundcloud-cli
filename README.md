@@ -1,10 +1,8 @@
 # soundcloud
 
-A command line for soundcloud.
+Browse [SoundCloud](https://soundcloud.com) tracks, artists, and playlists from the command line.
 
-`soundcloud` is a single pure-Go binary. It speaks to soundcloud over plain
-HTTPS, shapes the responses into clean records, and pipes into the rest of your
-tools. No API key, nothing to run alongside it.
+`soundcloud` is a single pure-Go binary. No API key required.
 
 ## Install
 
@@ -12,8 +10,7 @@ tools. No API key, nothing to run alongside it.
 go install github.com/tamnd/soundcloud-cli/cmd/soundcloud@latest
 ```
 
-Or grab a prebuilt binary from the [releases](https://github.com/tamnd/soundcloud-cli/releases), or run
-the container image:
+Or grab a prebuilt binary from the [releases](https://github.com/tamnd/soundcloud-cli/releases), or run the container image:
 
 ```bash
 docker run --rm ghcr.io/tamnd/soundcloud:latest --help
@@ -22,41 +19,48 @@ docker run --rm ghcr.io/tamnd/soundcloud:latest --help
 ## Usage
 
 ```bash
-soundcloud --help
-soundcloud version
+# Search for tracks (default)
+soundcloud search "jazz"
+soundcloud search "lo-fi hip hop"
+
+# Search for users/artists
+soundcloud search "skrillex" --kind users
+
+# Search for playlists
+soundcloud search "workout" --kind playlists
+
+# Fetch a user profile
+soundcloud user skrillex
+
+# Output formats
+soundcloud search "jazz" -o json
+soundcloud search "classical" -o csv
+soundcloud user skrillex -o table
 ```
 
-This is a fresh scaffold. The command tree starts with `version`; build out the
-real commands in `cli/` on top of the `soundcloud` library package.
+## Commands
 
-## Development
+| Command | Description |
+|---------|-------------|
+| `search <query>` | Search SoundCloud for tracks, users, or playlists |
+| `user <permalink>` | Fetch a user profile by permalink (e.g. `skrillex`) |
+| `version` | Show version information |
+
+## Search kinds
+
+`tracks` (default), `users`, `playlists`
+
+## Global flags
 
 ```
-cmd/soundcloud/   thin main, wires cli.Root into fang
-cli/                 the cobra command tree
-soundcloud/                the library: HTTP client and data models
-docs/                tago documentation site
+-o, --output string    output format: table|json|jsonl|csv|tsv|url|raw (default "auto")
+-n, --limit int        limit number of records (0 = command default: 20)
+    --fields strings   comma-separated columns to include
+    --no-header        omit header row
+    --template string  Go text/template per record
+    --timeout duration per-request timeout (default 30s)
+    --delay duration   minimum spacing between requests
 ```
-
-```bash
-make build      # ./bin/soundcloud
-make test       # go test ./...
-make vet        # go vet ./...
-```
-
-## Releasing
-
-Push a version tag and GitHub Actions runs GoReleaser, which builds the
-archives, Linux packages, the multi-arch GHCR image, checksums, SBOMs, and a
-cosign signature:
-
-```bash
-git tag v0.1.0
-git push --tags
-```
-
-The Homebrew and Scoop steps self-disable until their tokens exist, so the first
-release works with no extra secrets.
 
 ## License
 
