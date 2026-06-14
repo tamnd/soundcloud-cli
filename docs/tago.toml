@@ -1,0 +1,10 @@
+title       = "soundcloud"
+baseURL     = "https://soundcloud-cli.tamnd.com/"
+description = "A command line for soundcloud."
+contentDir  = "content"
+outputDir   = "public"
+theme       = "tago-doks"
+syntaxHighlight = "true"
+
+[params]
+github = "https://github.com/tamnd/soundcloud-cli"
